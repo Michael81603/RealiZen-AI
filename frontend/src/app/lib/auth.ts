@@ -13,7 +13,9 @@ export interface Idea {
   id: number;
   input_text: string;
   domain: string | null;
+  conversation_id?: number | null;
   generated_content: {
+    answer?: string;
     suggestions: string[];
     variants: string[];
     plan?: string[];

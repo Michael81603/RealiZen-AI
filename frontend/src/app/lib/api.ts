@@ -115,19 +115,19 @@ const refreshAccessToken = async (refreshToken: string): Promise<string | null> 
 };
 
 const parseError = async (response: Response): Promise<ApiError> => {
-  let details: unknown = null;
-  try {
-    details = await response.json();
-  } catch {
+  const raw = await response.text();
+  let details: unknown = raw || null;
+  if (raw) {
     try {
-      details = await response.text();
+      details = JSON.parse(raw);
     } catch {
-      details = null;
+      details = raw;
     }
   }
 
   const message =
     firstValidationMessage(details) ||
+    (typeof details === "string" && details.trim() ? details : null) ||
     `Erreur API (${response.status})`;
 
   return new ApiError(message, response.status, details);

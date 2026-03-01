@@ -87,7 +87,10 @@ ollama list
 AI_BASE_URL=http://localhost:11434
 AI_MODEL=qwen2.5:3b-instruct-q5_K_M
 AI_TIMEOUT=120
+AI_STREAM_STRUCTURED_WITH_LLM=False
 ```
+
+`AI_STREAM_STRUCTURED_WITH_LLM=False` (recommande) evite un second appel IA apres le streaming pour reduire la latence de fin de reponse.
 
 ## Lancer le backend
 
@@ -121,6 +124,10 @@ Health:
 - `GET /api/ideas/`
 - `GET /api/ideas/{id}/`
 - `DELETE /api/ideas/{id}/`
+- `GET /api/ideas/conversations/latest/`
+- `POST /api/ideas/conversations/stream/`
+- `GET /api/ideas/conversations/{id}/`
+- `GET /api/ideas/conversations/{id}/export-text/`
 
 ### Export / partage
 

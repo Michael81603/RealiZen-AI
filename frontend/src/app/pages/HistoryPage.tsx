@@ -9,6 +9,7 @@ import {
   Tag,
   FileText,
   Search,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -117,6 +118,14 @@ export function HistoryPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erreur pendant l'export");
     }
+  };
+
+  const handleResumeConversation = (idea: Idea) => {
+    if (!idea.conversation_id) {
+      toast.error("Aucune conversation associee a cette idee.");
+      return;
+    }
+    navigate(`/dashboard?conversation=${idea.conversation_id}`);
   };
 
   return (
@@ -237,31 +246,46 @@ export function HistoryPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 pt-2 border-t border-[#E5E7EB]">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setSelectedIdea(idea)}
-                            className="flex-1 border-[#06B6D4]/30 hover:border-[#06B6D4] hover:bg-[#06B6D4]/10"
-                          >
-                            Voir détails
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleExport(idea)}
-                            className="border-[#06B6D4]/30 hover:border-[#06B6D4]"
-                          >
-                            <Download className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDelete(idea.id)}
-                            className="border-red-300 hover:border-red-500 hover:bg-red-50 text-red-600"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                        <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleResumeConversation(idea)}
+                              disabled={!idea.conversation_id}
+                              className="flex-1 border-[#06B6D4]/30 hover:border-[#06B6D4] hover:bg-[#06B6D4]/10"
+                            >
+                              <MessageCircle className="w-4 h-4 mr-2" />
+                              Reprendre
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setSelectedIdea(idea)}
+                              className="flex-1 border-[#06B6D4]/30 hover:border-[#06B6D4] hover:bg-[#06B6D4]/10"
+                            >
+                              Voir détails
+                            </Button>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleExport(idea)}
+                              className="flex-1 border-[#06B6D4]/30 hover:border-[#06B6D4]"
+                            >
+                              <Download className="w-4 h-4 mr-2" />
+                              Exporter
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleDelete(idea.id)}
+                              className="border-red-300 hover:border-red-500 hover:bg-red-50 text-red-600"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </Card>
@@ -295,6 +319,17 @@ export function HistoryPage() {
               </DialogHeader>
 
               <div className="space-y-6 mt-4">
+                {selectedIdea.generated_content.answer && (
+                  <div>
+                    <h4 className="font-semibold text-[#1E293B] mb-2">
+                      Reponse IA
+                    </h4>
+                    <p className="text-[#64748B] whitespace-pre-line bg-[#F8FAFC] p-3 rounded-lg">
+                      {selectedIdea.generated_content.answer}
+                    </p>
+                  </div>
+                )}
+
                 <div>
                   <h4 className="font-semibold text-[#1E293B] mb-2">
                     💭 Idée initiale
@@ -358,6 +393,15 @@ export function HistoryPage() {
               </div>
 
               <DialogFooter className="mt-6">
+                <Button
+                  variant="outline"
+                  onClick={() => handleResumeConversation(selectedIdea)}
+                  disabled={!selectedIdea.conversation_id}
+                  className="border-[#06B6D4]/30 hover:border-[#06B6D4]"
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  Reprendre la conversation
+                </Button>
                 <Button
                   variant="outline"
                   onClick={() => handleExport(selectedIdea)}

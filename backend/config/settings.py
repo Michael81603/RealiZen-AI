@@ -6,6 +6,13 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'change-me')
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()]
@@ -123,3 +130,4 @@ SIMPLE_JWT = {
 AI_BASE_URL = os.getenv('AI_BASE_URL', 'http://localhost:11434')
 AI_MODEL = os.getenv('AI_MODEL', 'qwen2.5:7b-instruct')
 AI_TIMEOUT = int(os.getenv('AI_TIMEOUT', '90'))
+AI_STREAM_STRUCTURED_WITH_LLM = _env_bool('AI_STREAM_STRUCTURED_WITH_LLM', False)
